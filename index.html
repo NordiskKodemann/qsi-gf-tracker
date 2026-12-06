@@ -192,14 +192,14 @@ async function load(c) {
 }
 
 async function loadAll() {
-  await Promise.all(cards.map(load));
+  await Promise.all(cards.filter(c => !c.root.hidden).map(load));
   const t = cards.map(c => c.updatedAt).filter(Boolean).sort().pop();
   $('#updated').textContent = t ? 'Updated ' + hhmm(t.toISOString()) : 'Could not update';
 }
 
 async function init() {
   const app = $('#app');
-  let funds = [];
+  let funds = [], hideOld = false;
   try {
     const p = new URLSearchParams(location.search);
     if (p.get('wallet') && p.get('memo') && p.get('end')) {     // manuell: ?wallet=G..&memo=X&end=2026-12-07T17:00:00Z&tt=80000
@@ -207,13 +207,26 @@ async function init() {
     } else {
       const file = /^[\w.-]+\.json$/.test(p.get('funds') || '') ? p.get('funds') : 'funds.json';   // ?funds=funds_2026-12-05.json
       funds = (await getJSON(file + '?' + Date.now())).funds || [];
+      hideOld = (file === 'funds.json');          // gamle/test-filer vises uansett; dagens fil skjuler fond > 30 min etter slutt
     }
   } catch (e) { app.append(el('div', { class: 'err', text: 'Could not read funds.json: ' + e.message })); return; }
-  if (!funds.length) { app.append(el('div', { class: 'card', text: 'No funds in funds.json.' })); return; }
-  funds.forEach(f => { const c = buildCard(f); cards.push(c); app.append(c.root); paint(c); });
+  const KEEP_ENDED_MS = 30 * 60e3;                // avsluttede fond vises maks 30 min etter slutt
+  const visible = f => !hideOld || Date.now() <= GFCore.windowOf(f).rawEnd + KEEP_ENDED_MS;
+  const watched = JSON.stringify(funds);
+  const empty = el('div', { class: 'card', text: 'No active ICO group funds right now. New funds show up here automatically when they are announced.' });
+  app.append(empty);
+  funds.filter(visible).forEach(f => { const c = buildCard(f); cards.push(c); app.append(c.root); paint(c); });
+  const refreshVisibility = () => { cards.forEach(c => { c.root.hidden = !visible(c.fund); }); empty.hidden = cards.some(c => !c.root.hidden); };
+  refreshVisibility();
   await loadAll();
-  setInterval(() => cards.forEach(paint), 1000);                                           // nedtelling
-  setInterval(() => { if (cards.some(c => ['live', 'closing'].includes(GFCore.state(c.fund)))) loadAll(); }, 30000);
+  if (!cards.length) $('#updated').textContent = 'Checked ' + hhmm(new Date().toISOString());
+  setInterval(() => { refreshVisibility(); cards.forEach(c => !c.root.hidden && paint(c)); }, 1000);   // nedtelling + skjul gamle
+  // nye fond i funds.json (annonsert mens appen star apen) -> last pa nytt
+  setInterval(async () => {
+    if (!hideOld) return;
+    try { const j = (await getJSON('funds.json?' + Date.now())).funds || []; if (JSON.stringify(j) !== watched) location.reload(); } catch (e) {}
+  }, 5 * 60e3);
+  setInterval(() => { if (cards.some(c => !c.root.hidden && ['live', 'closing'].includes(GFCore.state(c.fund)))) loadAll(); }, 30000);
 }
 $('#refresh').addEventListener('click', loadAll);
 const pageLoadedAt = Date.now();
