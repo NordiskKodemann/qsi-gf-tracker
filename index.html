@@ -13,6 +13,7 @@
     --accent:var(--tg-theme-button-color,#3b82f6); --accent-t:var(--tg-theme-button-text-color,#fff);
     --name:#f5c451; --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --line:rgba(128,140,160,.22);
   }
+  html[data-theme=light]{--name:#b45309}   /* morkere gull pa lys bakgrunn (Telegram lyst tema) */
   *{box-sizing:border-box} html,body{margin:0}
   body{background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
        padding:14px 14px calc(24px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
@@ -55,7 +56,8 @@
 <script>
 const HORIZON = 'https://horizon.stellar.org';
 const tg = window.Telegram && window.Telegram.WebApp;
-if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+function applyTheme() { document.documentElement.dataset.theme = (tg && tg.colorScheme === 'light') ? 'light' : 'dark'; }
+if (tg) { try { tg.ready(); tg.expand(); applyTheme(); tg.onEvent('themeChanged', applyTheme); } catch (e) {} }
 
 const $ = (s, r = document) => r.querySelector(s);
 function el(tag, props = {}, ...kids) {
