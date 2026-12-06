@@ -1,0 +1,22 @@
+{
+  "funds": [
+    {
+      "slot": "noon",
+      "dev": "BunBun",
+      "memo": "SUMMA",
+      "wallet": "GCN53ZLABTZ63TMH7YAPA6ACQXYZ7UNQ5R5XUK6B7HS3NTTGKV2LBBWX",
+      "end": "2026-12-06T18:00:00Z",
+      "durationHours": 24,
+      "topTier": 60000
+    },
+    {
+      "slot": "afternoon",
+      "dev": "William",
+      "memo": "QUANTUMSAFE",
+      "wallet": "GABW4NGFOLUK7DB4UCRLZATFWLQQNPLQU6TDP5PHYG632WW3JHB4CDRH",
+      "end": "2026-12-06T22:00:00Z",
+      "durationHours": 24,
+      "topTier": 80000
+    }
+  ]
+}

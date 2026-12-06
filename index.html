@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QSI Group Fund Tracker</title>
+<link rel="icon" href="QSI_logo.png">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:var(--tg-theme-bg-color,#0f1419); --card:var(--tg-theme-secondary-bg-color,#1a2230);
+    --text:var(--tg-theme-text-color,#e8edf3); --hint:var(--tg-theme-hint-color,#8a97a8);
+    --accent:var(--tg-theme-button-color,#3b82f6); --accent-t:var(--tg-theme-button-text-color,#fff);
+    --name:#f5c451; --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --line:rgba(128,140,160,.22);
+  }
+  *{box-sizing:border-box} html,body{margin:0}
+  body{background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       padding:14px 14px calc(24px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 12px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0} .logo{width:44px;height:44px;object-fit:contain;flex:none}
+  h1{font-size:18px;margin:0;font-weight:650} .sub{color:var(--hint);font-size:12px}
+  button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 12px;background:var(--accent);color:var(--accent-t)}
+  button.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+  .card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .slot{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--hint)}
+  .memo{font-size:20px;font-weight:700;letter-spacing:.02em;word-break:break-all;color:var(--name)}
+  .pill{font-size:12px;padding:3px 9px;border-radius:99px;white-space:nowrap;font-weight:600}
+  .pill.live{background:rgba(34,197,94,.16);color:var(--ok)} .pill.ended{background:rgba(138,151,168,.18);color:var(--hint)}
+  .pill.upcoming{background:rgba(245,158,11,.16);color:var(--warn)} .pill.closing{background:rgba(245,158,11,.16);color:var(--warn)}
+  .big{font-size:34px;font-weight:750;margin:12px 0 2px;font-variant-numeric:tabular-nums}
+  .big small{font-size:15px;font-weight:500;color:var(--hint)}
+  .bar{height:12px;background:rgba(128,140,160,.2);border-radius:99px;overflow:hidden;margin:8px 0 6px}
+  .bar>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .5s}
+  .bar.ok>i{background:var(--ok)}
+  .row{display:flex;justify-content:space-between;color:var(--hint);font-size:13px;gap:8px}
+  .row b{color:var(--text);font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+  .stat{background:rgba(128,140,160,.1);border-radius:10px;padding:8px 10px}
+  .stat .v{font-weight:700;font-variant-numeric:tabular-nums} .stat .l{font-size:11px;color:var(--hint)}
+  .note{color:var(--hint);font-size:12px;margin:6px 2px}
+  .err{background:rgba(239,68,68,.12);color:var(--bad);border-radius:10px;padding:8px 10px;font-size:13px;margin-top:10px}
+  .skeleton{opacity:.55}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img class="logo" src="QSI_logo.png" alt="QSI" width="44" height="44"><div><h1>QSI Group Fund Tracker</h1><div class="sub" id="updated">Loading…</div></div></div>
+  <button class="ghost" id="refresh">Refresh</button>
+</header>
+<div id="app"></div>
+<p class="note">All times are Texas time (CST/CDT). Unofficial live estimate from the Stellar network (Horizon). Whole XLM only; wrong-memo payments count as donations.</p>
+
+<script src="gf-core.js"></script>
+<script>
+const HORIZON = 'https://horizon.stellar.org';
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+
+const $ = (s, r = document) => r.querySelector(s);
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+  }
+  kids.flat().forEach(c => c != null && n.append(c.nodeType ? c : document.createTextNode(c)));
+  return n;
+}
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const lsGet = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+function countdown(ms) {
+  if (ms <= 0) return '0:00:00';
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}`;
+}
+// Alle klokkeslett vises i Texas-tid (CST/CDT), uavhengig av hvor brukeren er
+function txParts(iso) {
+  const p = {};
+  new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', day: 'numeric', month: 'numeric', year: 'numeric',
+    hour: 'numeric', minute: '2-digit', hour12: true, timeZoneName: 'short' })
+    .formatToParts(new Date(iso)).forEach(x => (p[x.type] = x.value));
+  return p;
+}
+function hhmm(iso) { const p = txParts(iso); return `${p.hour}:${p.minute} ${p.dayPeriod} ${p.timeZoneName}`; }
+function dayhhmm(iso) { const p = txParts(iso); return `${p.day}.${p.month}.${p.year}, ${hhmm(iso)}`; }
+
+async function getJSON(url) {
+  const r = await fetch(url, { headers: { Accept: 'application/json' } });
+  if (!r.ok) throw new Error(`HTTP ${r.status} from ${new URL(url).pathname.slice(0, 40)}`);
+  return r.json();
+}
+
+// Finner ledger-nummeret som ble lukket omtrent pa tidspunktet (binarsok-aktig, ca 3-5 kall)
+async function ledgerAt(tMs) {
+  const latest = (await getJSON(`${HORIZON}/ledgers?order=desc&limit=1`))._embedded.records[0];
+  let seq = +latest.sequence; const tNow = new Date(latest.closed_at).getTime();
+  if (tMs >= tNow) return seq;
+  seq = Math.max(2, Math.round(seq - (tNow - tMs) / 5500));
+  for (let i = 0; i < 8; i++) {
+    const l = await getJSON(`${HORIZON}/ledgers/${seq}`);
+    const diff = new Date(l.closed_at).getTime() - tMs;       // >0: ledgeret er etter malet
+    if (Math.abs(diff) < 6000) return +l.sequence;
+    seq = Math.max(2, seq - Math.round(diff / 5500));
+  }
+  return seq;
+}
+
+// Henter payments i vinduet (nyeste forst), med memo via join=transactions.
+// For fond som sluttet for en stund siden hopper vi direkte til riktig ledger (paging_token = ledger<<32),
+// ellers ville vi bladd gjennom all historikk til wallet-en.
+async function fetchRecords(fund) {
+  const w = GFCore.windowOf(fund), out = [];
+  let url = `${HORIZON}/accounts/${fund.wallet}/payments?order=desc&limit=200&join=transactions`;
+  if (Date.now() > w.end + 3600e3) {
+    const seq = await ledgerAt(w.end + 60e3);
+    url += '&cursor=' + (BigInt(seq + 3) << 32n).toString();
+  }
+  for (let page = 0; page < 40 && url; page++) {
+    const j = await getJSON(url), recs = (j._embedded && j._embedded.records) || [];
+    if (!recs.length) break;
+    out.push(...recs);
+    if (new Date(recs[recs.length - 1].created_at).getTime() < w.start) break;
+    url = j._links && j._links.next ? j._links.next.href : null;
+  }
+  return out;
+}
+async function fetchBalance(wallet) {
+  const a = await getJSON(`${HORIZON}/accounts/${wallet}`);
+  const n = (a.balances || []).find(b => b.asset_type === 'native');
+  return n ? parseFloat(n.balance) : null;
+}
+
+const cards = [];   // { fund, root, data, error }
+
+function buildCard(fund) {
+  const root = el('section', { class: 'card skeleton' });
+  const c = { fund, root, data: null, error: null, updatedAt: null };
+  root.append(
+    el('div', { class: 'top' },
+      el('div', {}, el('div', { class: 'slot', id: 'slot' }), el('div', { class: 'memo', id: 'memo' })),
+      el('span', { class: 'pill', id: 'pill' })),
+    el('div', { class: 'big', id: 'big' }),
+    el('div', { class: 'bar', id: 'bar' }, el('i')),
+    el('div', { class: 'row' }, el('span', { id: 'left' }), el('span', { id: 'right' })),
+    el('div', { class: 'grid' },
+      stat('nValid', 'Valid payments'), stat('wallets', 'Wallets'), stat('don', 'Donations (XLM)')),
+    el('div', { class: 'row', style: 'margin-top:10px' }, el('span', { id: 'carry' }), el('span', { id: 'last' })),
+    el('div', { id: 'err' })
+  );
+  return c;
+}
+function stat(id, label) { return el('div', { class: 'stat' }, el('div', { class: 'v', id }), el('div', { class: 'l', text: label })); }
+
+function paint(c) {
+  const { fund, root, data } = c, q = s => $(s, root);
+  const st = GFCore.state(fund), w = GFCore.windowOf(fund);
+  q('#slot').textContent = [{ noon: 'Noon ICO', afternoon: 'Afternoon ICO' }[GFCore.slotOf(fund)] || 'ICO', fund.dev].filter(Boolean).join(' · ');
+  q('#memo').textContent = fund.memo;
+  const pill = q('#pill');
+  pill.className = 'pill ' + st;
+  pill.textContent = st === 'live' ? '● LIVE' : st === 'upcoming' ? 'Upcoming' : st === 'closing' ? 'Closing…' : 'Ended';
+  const rem = w.rawEnd - Date.now();
+  q('#right').textContent = '';
+  q('#right').append(st === 'live' || st === 'closing' ? el('span', {}, 'Ends in ', el('b', { text: countdown(rem) })) : el('span', { text: 'Ended ' + dayhhmm(fund.end) }));
+  if (c.error) { q('#err').replaceChildren(el('div', { class: 'err', text: 'Could not read Horizon: ' + c.error + (data ? ' (showing last good data)' : '') })); }
+  else q('#err').replaceChildren();
+  if (!data) { q('#big').textContent = '…'; return; }
+  root.classList.remove('skeleton');
+  q('#big').replaceChildren(fmt(data.total), el('small', { text: ' / ' + fmt(data.tt) + ' XLM' }));
+  q('#bar').className = 'bar' + (data.reached ? ' ok' : '');
+  q('#bar i').style.width = data.pct.toFixed(1) + '%';
+  q('#left').textContent = data.reached ? '✅ Top Tier reached' : `${fmt(data.missing)} XLM to Top Tier (${data.pct.toFixed(1)}%)`;
+  q('#nValid').textContent = fmt(data.nValid); q('#wallets').textContent = fmt(data.wallets);
+  q('#don').textContent = fmt(data.totalDon) + (data.nDon ? ` (${data.nDon})` : '');
+  q('#carry').textContent = data.carried ? `incl. est. carry-over ${fmt(data.carried)} XLM` : '';
+  q('#last').textContent = data.last ? 'Last payment ' + hhmm(data.last) : 'No payments yet';
+}
+
+async function load(c) {
+  try {
+    // Carry-over (live saldo minus innkommet) gir bare mening nar fondet er live eller nettopp avsluttet
+    const useBal = Date.now() < GFCore.windowOf(c.fund).end + 2 * 3600e3;
+    const [recs, bal] = await Promise.all([fetchRecords(c.fund), useBal ? fetchBalance(c.fund.wallet).catch(() => null) : null]);
+    c.data = GFCore.compute(recs, c.fund, bal); c.error = null; c.updatedAt = new Date();
+  } catch (e) { c.error = e.message || String(e); }
+  paint(c);
+}
+
+async function loadAll() {
+  await Promise.all(cards.map(load));
+  const t = cards.map(c => c.updatedAt).filter(Boolean).sort().pop();
+  $('#updated').textContent = t ? 'Updated ' + hhmm(t.toISOString()) : 'Could not update';
+}
+
+async function init() {
+  const app = $('#app');
+  let funds = [];
+  try {
+    const p = new URLSearchParams(location.search);
+    if (p.get('wallet') && p.get('memo') && p.get('end')) {     // manuell: ?wallet=G..&memo=X&end=2026-12-07T17:00:00Z&tt=80000
+      funds = [{ slot: '', dev: p.get('dev') || '', memo: p.get('memo'), wallet: p.get('wallet'), end: p.get('end'), durationHours: +(p.get('h') || 24), topTier: +(p.get('tt') || 0), postGraceMinutes: p.get('post') != null ? +p.get('post') : undefined, preGraceMinutes: p.get('pre') != null ? +p.get('pre') : undefined }];
+    } else {
+      const file = /^[\w.-]+\.json$/.test(p.get('funds') || '') ? p.get('funds') : 'funds.json';   // ?funds=funds_2026-12-05.json
+      funds = (await getJSON(file + '?' + Date.now())).funds || [];
+    }
+  } catch (e) { app.append(el('div', { class: 'err', text: 'Could not read funds.json: ' + e.message })); return; }
+  if (!funds.length) { app.append(el('div', { class: 'card', text: 'No funds in funds.json.' })); return; }
+  funds.forEach(f => { const c = buildCard(f); cards.push(c); app.append(c.root); paint(c); });
+  await loadAll();
+  setInterval(() => cards.forEach(paint), 1000);                                           // nedtelling
+  setInterval(() => { if (cards.some(c => ['live', 'closing'].includes(GFCore.state(c.fund)))) loadAll(); }, 30000);
+}
+$('#refresh').addEventListener('click', loadAll);
+init();
+</script>
+</body>
+</html>
