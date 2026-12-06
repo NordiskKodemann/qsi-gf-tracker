@@ -1,15 +1,6 @@
 {
   "funds": [
     {
-      "slot": "afternoon",
-      "dev": "William",
-      "memo": "QUANTUMSAFE",
-      "wallet": "GABW4NGFOLUK7DB4UCRLZATFWLQQNPLQU6TDP5PHYG632WW3JHB4CDRH",
-      "end": "2026-12-06T22:00:00Z",
-      "durationHours": 24,
-      "topTier": 80000
-    },
-    {
       "slot": "noon",
       "dev": "WHH",
       "memo": "SATOSHI",
