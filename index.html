@@ -216,6 +216,13 @@ async function init() {
   setInterval(() => { if (cards.some(c => ['live', 'closing'].includes(GFCore.state(c.fund)))) loadAll(); }, 30000);
 }
 $('#refresh').addEventListener('click', loadAll);
+const pageLoadedAt = Date.now();
+// Nar appen blir synlig igjen (timere kan ha stått stille i bakgrunnen): hent ferske tall,
+// eller last siden pa nytt hvis den har vaert apen > 5 min, sa nye fond i funds.json kommer med.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !cards.length) return;
+  if (Date.now() - pageLoadedAt > 5 * 60e3) location.reload(); else loadAll();
+});
 init();
 </script>
 </body>
