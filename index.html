@@ -150,6 +150,7 @@ function buildCard(fund) {
     el('div', { class: 'grid' },
       stat('nValid', 'Valid payments'), stat('wallets', 'Wallets'), stat('don', 'Donations (XLM)')),
     el('div', { class: 'row', style: 'margin-top:10px' }, el('span', { id: 'carry' }), el('span', { id: 'last' })),
+    el('div', { class: 'note', id: 'inferred', style: 'margin:8px 0 0' }),
     el('div', { id: 'err' })
   );
   return c;
@@ -167,6 +168,7 @@ function paint(c) {
   const rem = w.rawEnd - Date.now();
   q('#right').textContent = '';
   q('#right').append(st === 'live' || st === 'closing' ? el('span', {}, 'Ends in ', el('b', { text: countdown(rem) })) : el('span', { text: 'Ended ' + dayhhmm(fund.end) }));
+  q('#inferred').textContent = fund.endInferred ? "End time corrected: the developer's post had a wrong date, so the usual 24 h slot time is used." : '';
   if (c.error) { q('#err').replaceChildren(el('div', { class: 'err', text: 'Could not read Horizon: ' + c.error + (data ? ' (showing last good data)' : '') })); }
   else q('#err').replaceChildren();
   if (!data) { q('#big').textContent = '…'; return; }
