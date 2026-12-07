@@ -1,15 +1,6 @@
 {
   "funds": [
     {
-      "slot": "noon",
-      "dev": "WHH",
-      "memo": "SATOSHI",
-      "wallet": "GDQT375JIAXHG6XYY7UBBAAOIDOOJQ2JGLIYQXJVF2XKWNI353ONU5RY",
-      "end": "2026-12-07T18:00:00Z",
-      "durationHours": 24,
-      "topTier": 80000
-    },
-    {
       "slot": "afternoon",
       "dev": "MrDot",
       "memo": "ZARVETH",
@@ -17,6 +8,15 @@
       "end": "2026-12-07T22:00:00Z",
       "durationHours": 24,
       "topTier": 80000
+    },
+    {
+      "slot": "noon",
+      "dev": "BunBun",
+      "memo": "CIVIC",
+      "wallet": "GCN53ZLABTZ63TMH7YAPA6ACQXYZ7UNQ5R5XUK6B7HS3NTTGKV2LBBWX",
+      "end": "2026-12-08T18:00:00Z",
+      "durationHours": 24,
+      "topTier": 60000
     }
   ]
 }
