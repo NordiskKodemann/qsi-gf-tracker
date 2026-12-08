@@ -1,15 +1,6 @@
 {
   "funds": [
     {
-      "slot": "noon",
-      "dev": "BunBun",
-      "memo": "CIVIC",
-      "wallet": "GCN53ZLABTZ63TMH7YAPA6ACQXYZ7UNQ5R5XUK6B7HS3NTTGKV2LBBWX",
-      "end": "2026-12-08T18:00:00Z",
-      "durationHours": 24,
-      "topTier": 60000
-    },
-    {
       "slot": "afternoon",
       "dev": "Vanguard",
       "memo": "AWAKENING",
