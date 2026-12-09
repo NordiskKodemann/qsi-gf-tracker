@@ -1,15 +1,6 @@
 {
   "funds": [
     {
-      "slot": "noon",
-      "dev": "SR",
-      "memo": "ELYVANTHAA",
-      "wallet": "GAFQBCA4JSNKGQU5QL5RPIKHI5LOPKU2QSVR7G4AR3J7B5DV35ZUWOEC",
-      "end": "2026-12-09T18:00:00Z",
-      "durationHours": 24,
-      "topTier": 80000
-    },
-    {
       "slot": "afternoon",
       "dev": "Alexei",
       "memo": "INEDITARA",
