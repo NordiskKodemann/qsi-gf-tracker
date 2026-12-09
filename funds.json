@@ -17,6 +17,15 @@
       "end": "2026-12-10T18:00:00Z",
       "durationHours": 24,
       "topTier": 60000
+    },
+    {
+      "slot": "afternoon",
+      "dev": "William",
+      "memo": "PONTORO",
+      "wallet": "GABW4NGFOLUK7DB4UCRLZATFWLQQNPLQU6TDP5PHYG632WW3JHB4CDRH",
+      "end": "2026-12-10T22:00:00Z",
+      "durationHours": 24,
+      "topTier": 80000
     }
   ]
 }
