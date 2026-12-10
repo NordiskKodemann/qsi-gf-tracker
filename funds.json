@@ -1,15 +1,6 @@
 {
   "funds": [
     {
-      "slot": "noon",
-      "dev": "Potato",
-      "memo": "OWNERA",
-      "wallet": "GA32RD7M3DEZ4EWK5ULLY4VHXW7OWGTJO47PKO4232NHXBTUKVEMTKOD",
-      "end": "2026-12-10T18:00:00Z",
-      "durationHours": 24,
-      "topTier": 60000
-    },
-    {
       "slot": "afternoon",
       "dev": "William",
       "memo": "PONTORO",
