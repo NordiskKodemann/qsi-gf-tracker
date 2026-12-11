@@ -1,15 +1,6 @@
 {
   "funds": [
     {
-      "slot": "noon",
-      "dev": "WHH",
-      "memo": "QDNA",
-      "wallet": "GDQT375JIAXHG6XYY7UBBAAOIDOOJQ2JGLIYQXJVF2XKWNI353ONU5RY",
-      "end": "2026-12-11T18:00:00Z",
-      "durationHours": 24,
-      "topTier": 80000
-    },
-    {
       "slot": "afternoon",
       "dev": "MrDot",
       "memo": "NORVAXEL",
