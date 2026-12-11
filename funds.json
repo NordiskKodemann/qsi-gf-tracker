@@ -17,6 +17,15 @@
       "end": "2026-12-11T22:00:00Z",
       "durationHours": 24,
       "topTier": 80000
+    },
+    {
+      "slot": "noon",
+      "dev": "SR",
+      "memo": "ORYVELISARCH",
+      "wallet": "GAFQBCA4JSNKGQU5QL5RPIKHI5LOPKU2QSVR7G4AR3J7B5DV35ZUWOEC",
+      "end": "2026-12-12T18:00:00Z",
+      "durationHours": 24,
+      "topTier": 80000
     }
   ]
 }
