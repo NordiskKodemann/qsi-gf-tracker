@@ -17,6 +17,15 @@
       "end": "2026-12-12T18:00:00Z",
       "durationHours": 24,
       "topTier": 80000
+    },
+    {
+      "slot": "afternoon",
+      "dev": "Lumensier",
+      "memo": "UNLOCK",
+      "wallet": "GAAXMMGRVBXKXVGU4DK4ZMRBZZZQSMIW4X2LW5V5DVPSQJKI3DG55PKB",
+      "end": "2026-12-12T22:00:00Z",
+      "durationHours": 24,
+      "topTier": 60000
     }
   ]
 }
