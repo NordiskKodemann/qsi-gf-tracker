@@ -8,6 +8,15 @@
       "end": "2026-12-17T22:00:00Z",
       "durationHours": 24,
       "topTier": 60000
+    },
+    {
+      "slot": "noon",
+      "dev": "WHH",
+      "memo": "QGOLD",
+      "wallet": "GDQT375JIAXHG6XYY7UBBAAOIDOOJQ2JGLIYQXJVF2XKWNI353ONU5RY",
+      "end": "2026-12-18T18:00:00Z",
+      "durationHours": 24,
+      "topTier": 80000
     }
   ]
 }
