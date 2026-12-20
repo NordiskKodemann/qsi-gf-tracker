@@ -7,7 +7,7 @@
       "wallet": "GDIKMIUVR5D2RTPXS2KFKD3VMQQ3AFSCYYEATKYWFXJUZSMSEZ3OFOXG",
       "end": "2026-12-20T22:00:00Z",
       "durationHours": 24,
-      "topTier": 80000
+      "topTier": 70000
     },
     {
       "slot": "noon",
@@ -15,6 +15,15 @@
       "memo": "QSILVER",
       "wallet": "GDQT375JIAXHG6XYY7UBBAAOIDOOJQ2JGLIYQXJVF2XKWNI353ONU5RY",
       "end": "2026-12-21T18:00:00Z",
+      "durationHours": 24,
+      "topTier": 80000
+    },
+    {
+      "slot": "afternoon",
+      "dev": "MrDot",
+      "memo": "KALVORETH",
+      "wallet": "GCA7JLP62TO2QYLUJBYD5JC6MEUQTNUTMPV4LE52R2KWPAUZ6OXQUBTD",
+      "end": "2026-12-21T22:00:00Z",
       "durationHours": 24,
       "topTier": 80000
     }
