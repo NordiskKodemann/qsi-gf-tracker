@@ -1,15 +1,6 @@
 {
   "funds": [
     {
-      "slot": "afternoon",
-      "dev": "Vanguard",
-      "memo": "BABEL",
-      "wallet": "GDIKMIUVR5D2RTPXS2KFKD3VMQQ3AFSCYYEATKYWFXJUZSMSEZ3OFOXG",
-      "end": "2026-12-20T22:00:00Z",
-      "durationHours": 24,
-      "topTier": 70000
-    },
-    {
       "slot": "noon",
       "dev": "WHH",
       "memo": "QSILVER",
