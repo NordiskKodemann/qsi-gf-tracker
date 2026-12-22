@@ -17,6 +17,15 @@
       "end": "2026-12-22T22:00:00Z",
       "durationHours": 24,
       "topTier": 80000
+    },
+    {
+      "slot": "noon",
+      "dev": "Synergy",
+      "memo": "DORMANCY",
+      "wallet": "GAEJNNXAYFWSHTQOWCWCKCFCGILAMZMRLVFPRUQIIBUDWFRRXL3A3D7K",
+      "end": "2026-12-23T18:00:00Z",
+      "durationHours": 24,
+      "topTier": 80000
     }
   ]
 }
