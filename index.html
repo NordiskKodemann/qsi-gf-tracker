@@ -31,6 +31,7 @@
   .pill.upcoming{background:rgba(245,158,11,.16);color:var(--warn)} .pill.closing{background:rgba(245,158,11,.16);color:var(--warn)}
   .big{font-size:34px;font-weight:750;margin:12px 0 2px;font-variant-numeric:tabular-nums}
   .big small{font-size:15px;font-weight:500;color:var(--hint)}
+  .big .orig{font-size:13px;opacity:.85;white-space:nowrap}
   .bar{height:12px;background:rgba(128,140,160,.2);border-radius:99px;overflow:hidden;margin:8px 0 6px}
   .bar>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .5s}
   .bar.ok>i{background:var(--ok)}
@@ -173,7 +174,10 @@ function paint(c) {
   else q('#err').replaceChildren();
   if (!data) { q('#big').textContent = '…'; return; }
   root.classList.remove('skeleton');
-  q('#big').replaceChildren(fmt(data.total), el('small', { text: ' / ' + fmt(data.tt) + ' XLM' }));
+  const orig = fund.originalTopTier && fund.originalTopTier !== data.tt
+    ? el('span', { class: 'orig', title: fund.originalTopTierAssumed ? 'Original Top Tier was not stated in the post; estimated from the developer\'s previous ICO' : 'Top Tier was lowered by the developer', text: ' (orig. ' + (fund.originalTopTierAssumed ? '~' : '') + fmt(fund.originalTopTier) + ')' })
+    : null;
+  q('#big').replaceChildren(fmt(data.total), el('small', {}, ' / ' + fmt(data.tt) + ' XLM', orig));
   q('#bar').className = 'bar' + (data.reached ? ' ok' : '');
   q('#bar i').style.width = data.pct.toFixed(1) + '%';
   q('#left').textContent = data.reached ? '✅ Top Tier reached' : `${fmt(data.missing)} XLM to Top Tier (${data.pct.toFixed(1)}%)`;
