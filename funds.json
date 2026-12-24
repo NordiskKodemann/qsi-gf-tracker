@@ -1,15 +1,6 @@
 {
   "funds": [
     {
-      "slot": "afternoon",
-      "dev": "Lumensier",
-      "memo": "APEX",
-      "wallet": "GAAXMMGRVBXKXVGU4DK4ZMRBZZZQSMIW4X2LW5V5DVPSQJKI3DG55PKB",
-      "end": "2026-12-24T22:00:00Z",
-      "durationHours": 24,
-      "topTier": 70000
-    },
-    {
       "slot": "noon",
       "dev": "WHH",
       "memo": "QDIAMOND",
