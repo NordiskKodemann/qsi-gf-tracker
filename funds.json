@@ -7,7 +7,8 @@
       "wallet": "GAAXMMGRVBXKXVGU4DK4ZMRBZZZQSMIW4X2LW5V5DVPSQJKI3DG55PKB",
       "end": "2026-12-27T22:00:00Z",
       "durationHours": 24,
-      "topTier": 60000
+      "topTier": 50000,
+      "originalTopTier": 60000
     },
     {
       "slot": "noon",
