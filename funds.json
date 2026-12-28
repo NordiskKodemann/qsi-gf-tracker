@@ -17,6 +17,15 @@
       "end": "2026-12-29T18:00:00Z",
       "durationHours": 24,
       "topTier": 80000
+    },
+    {
+      "slot": "afternoon",
+      "dev": "Vanguard",
+      "memo": "COVENANT",
+      "wallet": "GDIKMIUVR5D2RTPXS2KFKD3VMQQ3AFSCYYEATKYWFXJUZSMSEZ3OFOXG",
+      "end": "2026-12-29T22:00:00Z",
+      "durationHours": 24,
+      "topTier": 150000
     }
   ]
 }
