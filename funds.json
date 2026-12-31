@@ -1,14 +1,3 @@
 {
-  "funds": [
-    {
-      "slot": "afternoon",
-      "dev": "William",
-      "memo": "BERMUDA",
-      "wallet": "GABW4NGFOLUK7DB4UCRLZATFWLQQNPLQU6TDP5PHYG632WW3JHB4CDRH",
-      "end": "2026-12-31T22:00:00Z",
-      "durationHours": 24,
-      "topTier": 60000,
-      "originalTopTier": 80000
-    }
-  ]
+  "funds": []
 }
